@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Dashboard - KN IT Logistic</title>
+    <style>
+        /* Modern Premium Design Enhancements */
+        .card-hover {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+            border: none;
+            border-radius: 14px;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .table-modern thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            color: #566a7f;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 1.1rem 0.8rem;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .table-modern tbody td {
+            padding: 1rem 0.8rem;
+            vertical-align: middle;
+            color: #566a7f;
+            font-size: 0.9rem;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        /* ── SUPERVISOR DASHBOARD CARDS ── */
+        #dashboardCards .col-xl-2 {
+            flex: 0 0 16.666667%;
+            max-width: 16.666667%;
+            padding: 0 8px;
+        }
+
+        @media (max-width: 1400px) {
+            #dashboardCards .col-xl-2 {
+                flex: 0 0 33.333333%;
+                max-width: 33.333333%;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #dashboardCards .col-xl-2 {
+                flex: 0 0 50%;
+                max-width: 50%;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #dashboardCards .col-xl-2 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+
+        .delivery_dashCard {
+            cursor: pointer;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            z-index: 1;
+            position: relative;
+        }
+
+        .delivery_dashCard .watermark-icon {
+            position: absolute;
+            right: -10px;
+            bottom: -20px;
+            font-size: 6.5rem;
+            opacity: 0.04;
+            z-index: -1;
+            transition: all 0.5s ease;
+            transform: rotate(-10deg);
+        }
+
+        .delivery_dashCard:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .delivery_dashCard:hover .watermark-icon {
+            transform: rotate(0deg) scale(1.1);
+            opacity: 0.07;
+        }
+
+        /* --- ACTIVE STATES (GRADIENT BG) --- */
+        .delivery_dashCard.delivery-active {
+            transform: translateY(-3px);
+            border-color: transparent;
+        }
+        
+        .delivery_dashCard.delivery-active .watermark-icon {
+            opacity: 0.22 !important;
+            color: #ffffff !important;
+        }
+        
+        .delivery_dashCard.delivery-active .text-muted { color: rgba(255, 255, 255, 0.85) !important; }
+        .delivery_dashCard.delivery-active h3, 
+        .delivery_dashCard.delivery-active p { color: #ffffff !important; }
+
+        /* TOTAL (DARK/SECONDARY) */
+        .delivery_dashCard[data-filter-group="TOTAL"].delivery-active {
+            background: linear-gradient(135deg, #4b4b4b 0%, #2f2f2f 100%);
+            box-shadow: 0 8px 20px rgba(75, 75, 75, 0.35);
+        }
+        /* PENDING (WARNING/AMBER) */
+        .delivery_dashCard[data-filter-group="PENDING"].delivery-active {
+            background: linear-gradient(135deg, #ff9f43 0%, #e68d37 100%);
+            box-shadow: 0 8px 20px rgba(255, 159, 67, 0.35);
+        }
+        /* PROSES (INFO/BLUE) */
+        .delivery_dashCard[data-filter-group="PROSES"].delivery-active {
+            background: linear-gradient(135deg, #00cfe8 0%, #00b1c7 100%);
+            box-shadow: 0 8px 20px rgba(0, 207, 232, 0.35);
+        }
+        /* COMPLETED/SELESAI (SUCCESS/GREEN) */
+        .delivery_dashCard[data-filter-group="SELESAI"].delivery-active {
+            background: linear-gradient(135deg, #28c76f 0%, #22ab5e 100%);
+            box-shadow: 0 8px 20px rgba(40, 199, 111, 0.35);
+        }
+        /* DIKIRIM (DARK GREEN) */
+        .delivery_dashCard[data-filter-group="DIKIRIM"].delivery-active {
+            background: linear-gradient(135deg, #70ad47 0%, #548235 100%);
+            box-shadow: 0 8px 20px rgba(112, 173, 71, 0.35);
+        }
+        /* REJECTED (DANGER/RED) */
+        .delivery_dashCard[data-filter-group="REJECTED"].delivery-active {
+            background: linear-gradient(135deg, #ea5455 0%, #d83a3b 100%);
+            box-shadow: 0 8px 20px rgba(234, 84, 85, 0.35);
+        }
+
+        /* Active circular icon styling inside card */
+        .delivery_dashCard.delivery-active .avatar-initial {
+            background: rgba(255, 255, 255, 0.25) !important;
+            color: #ffffff !important;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+        }
+
+        /* The Badge indicator */
+        .delivery_dashCard .delivery-active-badge {
+            opacity: 0;
+            visibility: hidden;
+            position: absolute;
+            top: 15px; right: 15px;
+            font-size: 0.68rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .delivery_dashCard.delivery-active .delivery-active-badge {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .delivery_dashCard.delivery-active[data-filter-group="TOTAL"] .delivery-active-badge { color: #4b4b4b !important; }
+        .delivery_dashCard.delivery-active[data-filter-group="PENDING"] .delivery-active-badge { color: #ff9f43 !important; }
+        .delivery_dashCard.delivery-active[data-filter-group="PROSES"] .delivery-active-badge { color: #00cfe8 !important; }
+        .delivery_dashCard.delivery-active[data-filter-group="DIKIRIM"] .delivery-active-badge { color: #548235 !important; }
+        .delivery_dashCard.delivery-active[data-filter-group="SELESAI"] .delivery-active-badge { color: #28c76f !important; }
+        .delivery_dashCard.delivery-active[data-filter-group="REJECTED"] .delivery-active-badge { color: #ea5455 !important; }
+
+        /* Interactive status items & design tokens */
+        .badge-status-selesai {
+            background-color: #e8fadf !important;
+            color: #28c76f !important;
+            border: 1px solid rgba(40, 199, 111, 0.15);
+        }
+        .badge-status-reject {
+            background-color: #fce8e6 !important;
+            color: #ea5455 !important;
+            border: 1px solid rgba(234, 84, 85, 0.15);
+        }
+        .badge-status-pending {
+            background-color: #fff4e5 !important;
+            color: #ff9f43 !important;
+            border: 1px solid rgba(255, 159, 67, 0.15);
+        }
+        .badge-status-proses {
+            background-color: #e0f9fc !important;
+            color: #00cfe8 !important;
+            border: 1px solid rgba(0, 207, 232, 0.15);
+        }
+
+        /* Tooltips & Row Expansion Details */
+        .expanded-details {
+            background-color: #fafbfc;
+            border-left: 4px solid #696cff;
+        }
+
+        .btn-action {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.1);
+        }
+
+        .pulse-pending {
+            animation: pulse-warn 2s infinite;
+        }
+
+        @keyframes pulse-warn {
+            0% { box-shadow: 0 0 0 0 rgba(255, 159, 67, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 159, 67, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 159, 67, 0); }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app-content">
+        <h4 class="fw-bold py-3 mb-4">
+            <span class="text-muted fw-light">Logistic /</span> Delivery Dashboard
+        </h4>
+
+        <!-- Dashboard Summary Cards -->
+        <div class="row mb-4" id="dashboardCards">
+            <!-- Total -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card h-100 delivery_dashCard border-0 shadow-none delivery-active" data-filter-group="TOTAL" title="Tampilkan Semua" onclick="filterByCard(this, 'TOTAL')">
+                    <i class="fas fa-list watermark-icon text-secondary"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white delivery-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-secondary text-secondary" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-truck-loading fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-total"><span class="spinner-border spinner-border-sm text-secondary"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">TOTAL PENGIRIMAN</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card h-100 delivery_dashCard border-0 shadow-none" data-filter-group="PENDING" title="Filter Pending" onclick="filterByCard(this, 'PENDING')">
+                    <i class="fas fa-hourglass-start watermark-icon text-warning"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white delivery-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-warning text-warning" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-hourglass-start fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-pending"><span class="spinner-border spinner-border-sm text-warning"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">PENDING</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proses -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card h-100 delivery_dashCard border-0 shadow-none" data-filter-group="PROSES" title="Filter Diproses" onclick="filterByCard(this, 'PROSES')">
+                    <i class="fas fa-cogs watermark-icon text-info"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white delivery-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-info text-info" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-cogs fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-proses"><span class="spinner-border spinner-border-sm text-info"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">DIPROSES</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dikirim -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card h-100 delivery_dashCard border-0 shadow-none" data-filter-group="DIKIRIM" title="Filter Dikirim" onclick="filterByCard(this, 'DIKIRIM')">
+                    <i class="fas fa-truck-moving watermark-icon" style="color: #70ad47;"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white delivery-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded text-success" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background-color: #e2f0d9 !important; color: #385723 !important;"><i class="fas fa-truck-moving fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-dikirim"><span class="spinner-border spinner-border-sm text-success"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">DIKIRIM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Selesai -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card h-100 delivery_dashCard border-0 shadow-none" data-filter-group="SELESAI" title="Filter Selesai" onclick="filterByCard(this, 'SELESAI')">
+                    <i class="fas fa-check-circle watermark-icon text-success"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white delivery-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-success text-success" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-check-circle fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-selesai"><span class="spinner-border spinner-border-sm text-success"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">SELESAI (GREEN)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rejected -->
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="card h-100 delivery_dashCard border-0 shadow-none" data-filter-group="REJECTED" title="Filter Rejected" onclick="filterByCard(this, 'REJECTED')">
+                    <i class="fas fa-times-circle watermark-icon text-danger"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white delivery-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-danger text-danger" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-times-circle fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-rejected"><span class="spinner-border spinner-border-sm text-danger"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">REJECTED (RED)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View Controls & Quick Filters -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group" role="group" id="filterStatusGroup">
+                    <button type="button" class="btn btn-outline-primary active" onclick="filterByButton(this, 'ALL')">
+                        <i class="fas fa-border-all me-1"></i> Semua
+                    </button>
+                    <button type="button" class="btn btn-outline-warning" onclick="filterByButton(this, 'PENDING')">
+                        <i class="fas fa-hourglass-start me-1"></i> Pending
+                    </button>
+                    <button type="button" class="btn btn-outline-info" onclick="filterByButton(this, 'PROSES')">
+                        <i class="fas fa-cogs me-1"></i> Diproses
+                    </button>
+                    <button type="button" class="btn btn-outline-success" onclick="filterByButton(this, 'DIKIRIM')" style="color: #385723; border-color: #385723;">
+                        <i class="fas fa-truck-moving me-1"></i> Dikirim
+                    </button>
+                    <button type="button" class="btn btn-outline-success" onclick="filterByButton(this, 'SELESAI')">
+                        <i class="fas fa-check-double me-1"></i> Selesai
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" onclick="filterByButton(this, 'REJECTED')">
+                        <i class="fas fa-ban me-1"></i> Rejected
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <div class="input-group search-input-group" style="width: 250px;">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" id="tableSearch" class="form-control" placeholder="Cari Driver / Tujuan..." onkeyup="handleSearch(this.value)">
+                </div>
+                <button class="btn btn-outline-secondary" onclick="resetSimulasi()" title="Reset Data ke Semula">
+                    <i class="fas fa-sync-alt me-1"></i> Reset Simulasi
+                </button>
+                <button class="btn btn-primary" onclick="tambahPengirimanBaru()" title="Tambah Pengiriman Baru">
+                    <i class="fas fa-plus me-1"></i> Tambah Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Delivery List Table Panel -->
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-shipping-fast text-primary me-2"></i>Daftar Pengiriman Hari Ini (<span id="currentDateStr">28 May 2026</span>)</h5>
+                <span class="badge bg-label-primary px-3 py-2 rounded" style="font-size: 0.82rem;"><i class="fas fa-user-shield me-1"></i>Logistics Supervisor Mode</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern table-striped table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;"></th>
+                                <th>ID Delivery</th>
+                                <th>Driver / Driver Info</th>
+                                <th>Kendaraan / Plat No</th>
+                                <th>Destinasi / Penerima</th>
+                                <th>Waktu Berangkat</th>
+                                <th>ETA</th>
+                                <th>Kargo / Detail</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center" style="width: 130px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deliveryTableBody">
+                            <!-- Populated dynamically by Javascript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noDataAlert" class="text-center py-5 d-none">
+                    <i class="fas fa-box-open text-muted mb-3" style="font-size: 4rem;"></i>
+                    <h5 class="text-muted mb-1">Tidak ada data pengiriman</h5>
+                    <p class="text-muted">Gunakan tombol "Reset Simulasi" atau ganti filter pencarian Anda.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/layout.js"></script>
+    <script>
+        // Storage Key
+        const LOGISTIC_STORAGE_KEY = 'logistic_delivery_simulation_data';
+
+        // Filter variables
+        let currentFilter = 'TOTAL';
+        let searchQuery = '';
+        let deliveries = [];
+
+        // Mock Seed Data
+        const getSeedDeliveries = () => {
+            const todayStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+            return [
+                {
+                    id: "DLV-" + todayStr.replace(/-/g, '') + "-001",
+                    doNumber: "DO-" + todayStr.replace(/-/g, '') + "-001",
+                    date: todayStr,
+                    customerName: "PT. Sumber Makmur Sejahtera",
+                    driver: "Budi Santoso",
+                    phone: "+62 812-3456-7890",
+                    vehicle: "Wingbox Truck",
+                    plate: "B 9102 UTX",
+                    destination: "Gudang Kalbe Farma, Jl. Pajajaran No. 45, Bandung",
+                    departure: "08:00 WIB",
+                    eta: "11:30 WIB",
+                    items: "Susu UHT Cokelat 1L (500 Karton)",
+                    itemsList: [
+                        { name: "Susu UHT Cokelat 1L", qty: 500, unit: "Karton", weight: "6,000 Kg", price: "Rp 120,000" }
+                    ],
+                    totalQty: "500 Karton",
+                    weight: "6,000 Kg",
+                    status: "SELESAI",
+                    reason: "",
+                    timeline: [
+                        { time: "07:30 WIB", note: "Dokumen jalan lengkap, COA terverifikasi (Dibuat)" },
+                        { time: "08:00 WIB", note: "Truk berangkat dari Loading Dock 4 (Diproses)" },
+                        { time: "09:15 WIB", note: "Melewati Pintu Tol Pasteur (Dikirim)" },
+                        { time: "11:30 WIB", note: "Bongkar selesai, status diselesaikan oleh Supervisor Logistik (Selesai)" }
+                    ]
+                },
+                {
+                    id: "DLV-" + todayStr.replace(/-/g, '') + "-002",
+                    doNumber: "DO-" + todayStr.replace(/-/g, '') + "-002",
+                    date: todayStr,
+                    customerName: "PT. Kalbe Farma Tbk",
+                    driver: "Andi Wijaya",
+                    phone: "+62 811-9876-5432",
+                    vehicle: "Box CDE",
+                    plate: "B 3456 KLY",
+                    destination: "Kawasan Industri Delta Silicon Blok B-3, Cikarang",
+                    departure: "09:30 WIB",
+                    eta: "11:00 WIB",
+                    items: "Kemasan Karton Box 330ml (10,000 Pcs)",
+                    itemsList: [
+                        { name: "Kemasan Karton Box 330ml", qty: 10000, unit: "Pcs", weight: "1,500 Kg", price: "Rp 1,500" }
+                    ],
+                    totalQty: "10,000 Pcs",
+                    weight: "1,500 Kg",
+                    status: "PROSES",
+                    reason: "",
+                    timeline: [
+                        { time: "09:00 WIB", note: "Pencatatan pengiriman berhasil dibuat" },
+                        { time: "09:30 WIB", note: "Muat barang selesai, sedang dipersiapkan di dock loading (Diproses)" }
+                    ]
+                },
+                {
+                    id: "DLV-" + todayStr.replace(/-/g, '') + "-003",
+                    doNumber: "DO-" + todayStr.replace(/-/g, '') + "-003",
+                    date: todayStr,
+                    customerName: "Apotek Kimia Farma Depok",
+                    driver: "Siti Aminah",
+                    phone: "+62 856-1122-3344",
+                    vehicle: "Blind Van",
+                    plate: "B 7765 PQR",
+                    destination: "Jl. Margonda Raya No. 12, Depok",
+                    departure: "10:15 WIB",
+                    eta: "12:00 WIB",
+                    items: "Multivitamin Kalbe (150 Box)",
+                    itemsList: [
+                        { name: "Multivitamin Kalbe", qty: 150, unit: "Box", weight: "200 Kg", price: "Rp 45,000" }
+                    ],
+                    totalQty: "150 Box",
+                    weight: "200 Kg",
+                    status: "PENDING",
+                    reason: "",
+                    timeline: [
+                        { time: "10:00 WIB", note: "Barang telah siap di area packing (Dibuat)" }
+                    ]
+                },
+                {
+                    id: "DLV-" + todayStr.replace(/-/g, '') + "-004",
+                    doNumber: "DO-" + todayStr.replace(/-/g, '') + "-004",
+                    date: todayStr,
+                    customerName: "PT. Global Logistic Indonesia",
+                    driver: "Hendra Wijaya",
+                    phone: "+62 821-4455-6677",
+                    vehicle: "Tronton Loader",
+                    plate: "B 8829 FDS",
+                    destination: "Terminal Petikemas Kalibaru, Tanjung Priok, Jakarta Utara",
+                    departure: "07:00 WIB",
+                    eta: "09:00 WIB",
+                    items: "Raw Material Milk Powder",
+                    itemsList: [
+                        { name: "Raw Material Milk Powder (Bulk)", qty: 25, unit: "Ton", weight: "25,000 Kg", price: "Rp 35,000,000" }
+                    ],
+                    totalQty: "25 Ton",
+                    weight: "25,000 Kg",
+                    status: "REJECTED",
+                    reason: "Dokumen jalan tidak lengkap (mismatch COA batch #MILK299)",
+                    timeline: [
+                        { time: "06:30 WIB", note: "Pencatatan pengiriman berhasil dibuat (Dibuat)" },
+                        { time: "06:55 WIB", note: "Pemeriksaan dokumen oleh Supervisor di loading dock (Diproses)" },
+                        { time: "07:00 WIB", note: "DITOLAK: Dokumen analisis laboratorium (COA) tidak sesuai dengan batch fisik" }
+                    ]
+                },
+                {
+                    id: "DLV-" + todayStr.replace(/-/g, '') + "-005",
+                    doNumber: "DO-" + todayStr.replace(/-/g, '') + "-005",
+                    date: todayStr,
+                    customerName: "Lion Super Indo",
+                    driver: "Dedi Kurniawan",
+                    phone: "+62 878-8899-0011",
+                    vehicle: "Box CDD",
+                    plate: "B 1234 SMN",
+                    destination: "Superindo Bogor, Jl. Raya Pajajaran No. 12, Bogor",
+                    departure: "11:00 WIB",
+                    eta: "13:30 WIB",
+                    items: "Yogurt Blueberry (80 Karton)",
+                    itemsList: [
+                        { name: "Yogurt Blueberry", qty: 80, unit: "Karton", weight: "450 Kg", price: "Rp 150,000" }
+                    ],
+                    totalQty: "80 Karton",
+                    weight: "450 Kg",
+                    status: "PENDING",
+                    reason: "",
+                    timeline: [
+                        { time: "10:30 WIB", note: "Preloading suhu cold store optimal -4C (Dibuat)" }
+                    ]
+                },
+                {
+                    id: "DLV-" + todayStr.replace(/-/g, '') + "-006",
+                    doNumber: "DO-" + todayStr.replace(/-/g, '') + "-006",
+                    date: todayStr,
+                    customerName: "PT. Tri Sinar Logistics",
+                    driver: "Rudi Hermawan",
+                    phone: "+62 813-2244-6688",
+                    vehicle: "Wingbox Truck",
+                    plate: "B 9552 WYV",
+                    destination: "Gudang Logistik Margomulyo Permai Blok C, Surabaya",
+                    departure: "06:00 WIB",
+                    eta: "18:00 WIB",
+                    items: "Kemasan Botol Plastik PET 250ml (50,000 Pcs)",
+                    itemsList: [
+                        { name: "Kemasan Botol Plastik PET 250ml", qty: 50000, unit: "Pcs", weight: "5,000 Kg", price: "Rp 800" }
+                    ],
+                    totalQty: "50,000 Pcs",
+                    weight: "5,000 Kg",
+                    status: "DIKIRIM",
+                    reason: "",
+                    timeline: [
+                        { time: "05:30 WIB", note: "Loading selesai, segel kontainer #SGL991823 (Dibuat)" },
+                        { time: "05:50 WIB", note: "Pemeriksaan dan persetujuan jalan disetujui (Diproses)" },
+                        { time: "06:00 WIB", note: "Berangkat melalui jalan tol Trans Jawa (Dikirim)" }
+                    ]
+                }
+            ];
+        };
+
+        // Format Date for Header
+        const formatDate = (date) => {
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('id-ID', options);
+        };
+
+        // Initialize Page
+        document.addEventListener('layoutReady', () => {
+            // Set Header date
+            document.getElementById('currentDateStr').innerText = formatDate(new Date());
+
+            // Load Data
+            loadDeliveries();
+
+            // Refresh UI
+            renderDashboard();
+        });
+
+        // Load data from LocalStorage or seed
+        function loadDeliveries() {
+            const stored = localStorage.getItem(LOGISTIC_STORAGE_KEY);
+            if (stored) {
+                try {
+                    deliveries = JSON.parse(stored);
+                } catch(e) {
+                    console.error('Error parsing local storage, seeding new data', e);
+                    deliveries = getSeedDeliveries();
+                    saveDeliveries();
+                }
+            } else {
+                deliveries = getSeedDeliveries();
+                saveDeliveries();
+            }
+        }
+
+        // Save data to LocalStorage
+        function saveDeliveries() {
+            localStorage.setItem(LOGISTIC_STORAGE_KEY, JSON.stringify(deliveries));
+        }
+
+        // Render Dashboard Counts and Table
+        function renderDashboard() {
+            // Count states
+            const total = deliveries.length;
+            const pending = deliveries.filter(d => d.status === 'PENDING').length;
+            const proses = deliveries.filter(d => d.status === 'PROSES').length;
+            const dikirim = deliveries.filter(d => d.status === 'DIKIRIM').length;
+            const selesai = deliveries.filter(d => d.status === 'SELESAI').length;
+            const rejected = deliveries.filter(d => d.status === 'REJECTED').length;
+
+            document.getElementById('cnt-total').innerText = total;
+            document.getElementById('cnt-pending').innerText = pending;
+            document.getElementById('cnt-proses').innerText = proses;
+            if (document.getElementById('cnt-dikirim')) {
+                document.getElementById('cnt-dikirim').innerText = dikirim;
+            }
+            document.getElementById('cnt-selesai').innerText = selesai;
+            document.getElementById('cnt-rejected').innerText = rejected;
+
+            // Render Table Rows
+            const tbody = document.getElementById('deliveryTableBody');
+            tbody.innerHTML = '';
+
+            // Filter data
+            let filtered = deliveries;
+
+            if (currentFilter !== 'TOTAL') {
+                filtered = deliveries.filter(d => d.status === currentFilter);
+            }
+
+            if (searchQuery) {
+                const query = searchQuery.toLowerCase();
+                filtered = filtered.filter(d => 
+                    d.driver.toLowerCase().includes(query) || 
+                    d.destination.toLowerCase().includes(query) || 
+                    d.id.toLowerCase().includes(query) ||
+                    d.items.toLowerCase().includes(query) ||
+                    (d.customerName && d.customerName.toLowerCase().includes(query))
+                );
+            }
+
+            if (filtered.length === 0) {
+                document.getElementById('noDataAlert').classList.remove('d-none');
+            } else {
+                document.getElementById('noDataAlert').classList.add('d-none');
+                
+                filtered.forEach((d, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.id = `row-${d.id}`;
+                    tr.className = 'cursor-pointer';
+                    
+                    // Bind row click navigation
+                    tr.addEventListener('click', (e) => {
+                        // Prevent navigation if clicking action buttons, toggle details, or dropdowns
+                        if (e.target.closest('button') || e.target.closest('.btn-action') || e.target.closest('td:first-child') || e.target.closest('td:last-child') || e.target.closest('.dropdown')) {
+                            return;
+                        }
+                        window.location.href = `DeliveryDetail.html?id=${d.id}`;
+                    });
+                    
+                    // Determine Status Badge & Actions
+                    let statusBadge = '';
+                    let actionButtons = '';
+
+                    if (d.status === 'SELESAI') {
+                        statusBadge = `<span class="badge badge-status-selesai fw-bold px-3 py-2 rounded-3"><i class="fas fa-check-circle me-1"></i>Selesai</span>`;
+                        actionButtons = `
+                            <button class="btn btn-sm btn-label-secondary btn-action" disabled title="Telah Selesai">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-label-secondary btn-action ms-1" disabled title="Telah Selesai">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        `;
+                    } else if (d.status === 'REJECTED') {
+                        statusBadge = `<span class="badge badge-status-reject fw-bold px-3 py-2 rounded-3" style="cursor: help;" data-bs-toggle="tooltip" data-bs-placement="top" title="${d.reason}"><i class="fas fa-times-circle me-1"></i>Rejected</span>`;
+                        actionButtons = `
+                            <button class="btn btn-sm btn-label-secondary btn-action" disabled title="Telah Ditolak">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-label-secondary btn-action ms-1" disabled title="Telah Ditolak">
+                                <i class="fas fa-ban"></i>
+                            </button>
+                        `;
+                    } else if (d.status === 'PENDING') {
+                        statusBadge = `<span class="badge badge-status-pending fw-bold px-3 py-2 rounded-3 pulse-pending"><i class="fas fa-hourglass-start me-1"></i>Pending</span>`;
+                        actionButtons = `
+                            <button class="btn btn-sm btn-success btn-action" onclick="approveDelivery('${d.id}')" title="Approve Ke Diproses">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger btn-action ms-1" onclick="rejectDelivery('${d.id}')" title="Reject Pengiriman">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    } else if (d.status === 'PROSES') {
+                        statusBadge = `<span class="badge badge-status-proses fw-bold px-3 py-2 rounded-3"><i class="fas fa-cogs me-1"></i>Diproses</span>`;
+                        actionButtons = `
+                            <button class="btn btn-sm btn-success btn-action" onclick="approveDelivery('${d.id}')" title="Approve Ke Dikirim">
+                                <i class="fas fa-shipping-fast"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger btn-action ms-1" onclick="rejectDelivery('${d.id}')" title="Reject / Batalkan">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    } else if (d.status === 'DIKIRIM') {
+                        statusBadge = `<span class="badge badge-status-proses fw-bold px-3 py-2 rounded-3" style="background-color: #e2f0d9 !important; color: #385723 !important; border: 1px solid rgba(56, 87, 35, 0.15);"><i class="fas fa-truck-moving me-1"></i>Dikirim</span>`;
+                        actionButtons = `
+                            <button class="btn btn-sm btn-success btn-action" onclick="approveDelivery('${d.id}')" title="Selesaikan Pengiriman" style="background-color: #385723 !important; border-color: #385723 !important;">
+                                <i class="fas fa-check-double"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger btn-action ms-1" onclick="rejectDelivery('${d.id}')" title="Reject / Batalkan">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    }
+
+                    tr.innerHTML = `
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-link text-primary p-0 text-decoration-none" onclick="toggleDetails('${d.id}')">
+                                <i class="fas fa-plus-circle" id="icon-${d.id}"></i>
+                            </button>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-bold text-primary">${d.id}</span>
+                                <span class="text-muted small">${d.doNumber || '-'}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold text-dark">${d.driver}</span>
+                                <span class="text-muted small"><i class="fas fa-phone me-1"></i>${d.phone}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold">${d.plate}</span>
+                                <span class="text-muted small">${d.vehicle}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold text-dark" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${d.customerName || '-'}</span>
+                                <span class="text-muted small" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><i class="fas fa-map-marker-alt text-danger me-1"></i>${d.destination}</span>
+                            </div>
+                        </td>
+                        <td><i class="far fa-clock me-1 text-muted"></i>${d.departure}</td>
+                        <td><i class="far fa-calendar-check me-1 text-muted"></i>${d.eta}</td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="text-dark fw-semibold" style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${d.items}</span>
+                                <span class="text-muted small"><i class="fas fa-weight-hanging me-1"></i>${d.weight}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">${statusBadge}</td>
+                        <td class="text-center">${actionButtons}</td>
+                    `;
+                    tbody.appendChild(tr);
+
+                    // Add nested details row (collapsed by default)
+                    const detailTr = document.createElement('tr');
+                    detailTr.id = `details-${d.id}`;
+                    detailTr.className = 'expanded-details d-none';
+                    
+                    let timelineHtml = d.timeline.map(t => `
+                        <li class="mb-2">
+                            <span class="badge bg-label-secondary me-2">${t.time}</span>
+                            <span class="text-dark small">${t.note}</span>
+                        </li>
+                    `).join('');
+
+                    let rejectReasonHtml = d.status === 'REJECTED' 
+                        ? `<div class="alert alert-danger mb-3 py-2 px-3 small"><i class="fas fa-exclamation-triangle me-2"></i><strong>Alasan Penolakan:</strong> ${d.reason}</div>`
+                        : '';
+
+                    detailTr.innerHTML = `
+                        <td></td>
+                        <td colspan="9" class="p-3">
+                            <div class="row">
+                                <div class="col-md-7">
+                                    <h6 class="fw-bold mb-2 text-primary"><i class="fas fa-info-circle me-1"></i>Informasi & Kargo Lengkap</h6>
+                                    <table class="table table-bordered table-sm small bg-white mb-0">
+                                        <tr>
+                                            <th style="width: 150px; background: #f8f9fa;">Driver</th>
+                                            <td>${d.driver} (${d.phone})</td>
+                                        </tr>
+                                        <tr>
+                                            <th style="background: #f8f9fa;">Armada Kendaraan</th>
+                                            <td>${d.vehicle} - Plat No: <strong>${d.plate}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th style="background: #f8f9fa;">Kargo Muatan</th>
+                                            <td>${d.items} (Berat Bersih: ${d.weight})</td>
+                                        </tr>
+                                        <tr>
+                                            <th style="background: #f8f9fa;">Destinasi Penerima</th>
+                                            <td>${d.destination}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-5">
+                                    <h6 class="fw-bold mb-2 text-primary"><i class="fas fa-history me-1"></i>Timeline Pengiriman</h6>
+                                    ${rejectReasonHtml}
+                                    <ul class="list-unstyled mb-0" style="max-height: 180px; overflow-y: auto;">
+                                        ${timelineHtml}
+                                    </ul>
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(detailTr);
+                });
+            }
+
+            // Initialize tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            if (window.bootstrap) {
+                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            }
+        }
+
+        // Toggle Details Row
+        function toggleDetails(id) {
+            const detailRow = document.getElementById(`details-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            if (detailRow.classList.contains('d-none')) {
+                detailRow.classList.remove('d-none');
+                icon.className = 'fas fa-minus-circle text-danger';
+            } else {
+                detailRow.classList.add('d-none');
+                icon.className = 'fas fa-plus-circle text-primary';
+            }
+        }
+
+        // Filter action based on clicking a dashboard card
+        function filterByCard(element, filterGroup) {
+            document.querySelectorAll('.delivery_dashCard').forEach(card => card.classList.remove('delivery-active'));
+            element.classList.add('delivery-active');
+            
+            // Sync active state to Button Group
+            const buttons = document.querySelectorAll('#filterStatusGroup button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            let btnIndex = 0;
+            if (filterGroup === 'PENDING') btnIndex = 1;
+            else if (filterGroup === 'PROSES') btnIndex = 2;
+            else if (filterGroup === 'DIKIRIM') btnIndex = 3;
+            else if (filterGroup === 'SELESAI') btnIndex = 4;
+            else if (filterGroup === 'REJECTED') btnIndex = 5;
+            
+            if (buttons[btnIndex]) {
+                buttons[btnIndex].classList.add('active');
+            }
+
+            currentFilter = filterGroup;
+            renderDashboard();
+        }
+
+        // Filter action based on clicking status buttons
+        function filterByButton(element, filterGroup) {
+            const buttons = document.querySelectorAll('#filterStatusGroup button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+
+            // Sync active state to Cards
+            const cards = document.querySelectorAll('.delivery_dashCard');
+            cards.forEach(card => card.classList.remove('delivery-active'));
+            
+            let cardFilterGroup = filterGroup;
+            if (filterGroup === 'ALL') cardFilterGroup = 'TOTAL';
+            
+            const targetCard = document.querySelector(`.delivery_dashCard[data-filter-group="${cardFilterGroup}"]`);
+            if (targetCard) targetCard.classList.add('delivery-active');
+
+            currentFilter = cardFilterGroup;
+            renderDashboard();
+        }
+
+        // Search Input Keyup Handler
+        function handleSearch(val) {
+            searchQuery = val;
+            renderDashboard();
+        }
+
+        // Business Logic: Approve Delivery
+        function approveDelivery(id) {
+            const delivery = deliveries.find(d => d.id === id);
+            if (!delivery) return;
+
+            let nextStatus = '';
+            let title = '';
+            let confirmText = '';
+            let timelineNote = '';
+
+            if (delivery.status === 'PENDING') {
+                nextStatus = 'PROSES';
+                title = 'Setujui Pengolahan? (Approve)';
+                confirmText = `Setujui pengolahan kargo untuk driver ${delivery.driver} dengan armada ${delivery.plate}? Pengiriman akan berpindah ke status DIPROSES.`;
+                timelineNote = 'Pengiriman disetujui untuk diproses loading oleh Supervisor (Diproses)';
+            } else if (delivery.status === 'PROSES') {
+                nextStatus = 'DIKIRIM';
+                title = 'Kirim Barang? (Dispatch)';
+                confirmText = `Kirim kargo untuk driver ${delivery.driver} dengan armada ${delivery.plate} ke tujuan? Pengiriman akan berpindah ke status DIKIRIM (In Transit).`;
+                timelineNote = 'Truk berangkat menuju tujuan, berstatus jalan (Dikirim)';
+            } else if (delivery.status === 'DIKIRIM') {
+                nextStatus = 'SELESAI';
+                title = 'Selesaikan Pengiriman?';
+                confirmText = `Konfirmasi bahwa pengiriman ke ${delivery.destination} telah tiba dan diselesaikan dengan sukses?`;
+                timelineNote = 'Barang tiba dengan aman di tujuan, diselesaikan oleh Supervisor (Selesai)';
+            }
+
+            Swal.fire({
+                title: title,
+                text: confirmText,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Setujui!',
+                cancelButtonText: 'Batal',
+                customClass: {
+                    confirmButton: 'btn btn-success',
+                    cancelButton: 'btn btn-outline-danger ms-1'
+                },
+                buttonsStyling: false
+            }).then((result) => {
+                if (result.value) {
+                    // Update delivery status
+                    delivery.status = nextStatus;
+                    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + " WIB";
+                    delivery.timeline.push({
+                        time: nowStr,
+                        note: timelineNote
+                    });
+
+                    // Save and Render
+                    saveDeliveries();
+                    renderDashboard();
+
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: `Pengiriman ${id} telah berhasil diperbarui ke status ${nextStatus}!`,
+                        icon: 'success',
+                        customClass: {
+                            confirmButton: 'btn btn-success'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        }
+
+        // Business Logic: Reject Delivery
+        function rejectDelivery(id) {
+            const delivery = deliveries.find(d => d.id === id);
+            if (!delivery) return;
+
+            Swal.fire({
+                title: 'Tolak / Batalkan Pengiriman?',
+                text: `Berikan alasan penolakan untuk pengiriman dengan driver ${delivery.driver} ke ${delivery.destination}:`,
+                icon: 'warning',
+                input: 'textarea',
+                inputPlaceholder: 'Tuliskan alasan penolakan di sini (misal: dokumen mismatch, kerusakan segel, dll)...',
+                inputAttributes: {
+                    'aria-label': 'Tuliskan alasan penolakan di sini'
+                },
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Tolak!',
+                cancelButtonText: 'Batal',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return 'Alasan penolakan wajib diisi!'
+                    }
+                },
+                customClass: {
+                    confirmButton: 'btn btn-danger',
+                    cancelButton: 'btn btn-outline-secondary ms-1'
+                },
+                buttonsStyling: false
+            }).then((result) => {
+                if (result.value) {
+                    const reasonText = result.value;
+                    // Update status to REJECTED
+                    delivery.status = 'REJECTED';
+                    delivery.reason = reasonText;
+                    
+                    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + " WIB";
+                    delivery.timeline.push({
+                        time: nowStr,
+                        note: `DITOLAK oleh Supervisor. Alasan: ${reasonText}`
+                    });
+
+                    // Save and Render
+                    saveDeliveries();
+                    renderDashboard();
+
+                    Swal.fire({
+                        title: 'Ditolak!',
+                        text: `Pengiriman ${id} telah ditolak dengan alasan tercatat.`,
+                        icon: 'error',
+                        customClass: {
+                            confirmButton: 'btn btn-danger'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        }
+
+        // Reset Simulation Data
+        function resetSimulasi() {
+            Swal.fire({
+                title: 'Reset Data Simulasi?',
+                text: 'Semua perubahan status, approval, dan penolakan hari ini akan dikembalikan ke kondisi awal dummy data.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Reset!',
+                cancelButtonText: 'Batal',
+                customClass: {
+                    confirmButton: 'btn btn-warning',
+                    cancelButton: 'btn btn-outline-secondary ms-1'
+                },
+                buttonsStyling: false
+            }).then((result) => {
+                if (result.value) {
+                    deliveries = getSeedDeliveries();
+                    saveDeliveries();
+                    renderDashboard();
+
+                    Swal.fire({
+                        title: 'Ter-reset!',
+                        text: 'Semua data telah dikembalikan ke kondisi awal.',
+                        icon: 'success',
+                        customClass: {
+                            confirmButton: 'btn btn-success'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        }
+
+        // Interactive Addition of New Delivery for Demonstration
+        function tambahPengirimanBaru() {
+            Swal.fire({
+                title: 'Tambah Pengiriman Baru',
+                html: `
+                    <div class="text-start">
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Nama Driver</label>
+                            <input id="new-driver" class="form-control" placeholder="Nama lengkap driver..." value="Feri Irawan">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Nomor Plat & Jenis Armada</label>
+                            <input id="new-plate" class="form-control" placeholder="B 4567 XYZ (Box CDE)..." value="B 5821 VXY">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Jenis Kendaraan</label>
+                            <select id="new-vehicle" class="form-select">
+                                <option value="Wingbox Truck">Wingbox Truck</option>
+                                <option value="Box CDE" selected>Box CDE</option>
+                                <option value="Box CDD">Box CDD</option>
+                                <option value="Blind Van">Blind Van</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Destinasi / Penerima</label>
+                            <input id="new-destination" class="form-control" placeholder="Lokasi tujuan..." value="Gudang Kalbe Cempaka Putih">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Muatan Kargo & Qty</label>
+                            <input id="new-items" class="form-control" placeholder="Susu, kemasan, obat..." value="Entrasol Gold (200 Karton)">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Berat Bersih (Netto)</label>
+                            <input id="new-weight" class="form-control" placeholder="Contoh: 1,200 Kg" value="1,200 Kg">
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Simpan',
+                cancelButtonText: 'Batal',
+                focusConfirm: false,
+                preConfirm: () => {
+                    const driver = document.getElementById('new-driver').value;
+                    const plate = document.getElementById('new-plate').value;
+                    const vehicle = document.getElementById('new-vehicle').value;
+                    const destination = document.getElementById('new-destination').value;
+                    const items = document.getElementById('new-items').value;
+                    const weight = document.getElementById('new-weight').value;
+
+                    if (!driver || !plate || !destination || !items) {
+                        Swal.showValidationMessage('Semua input wajib diisi!');
+                        return false;
+                    }
+                    return { driver, plate, vehicle, destination, items, weight };
+                },
+                customClass: {
+                    confirmButton: 'btn btn-primary',
+                    cancelButton: 'btn btn-outline-secondary ms-1'
+                },
+                buttonsStyling: false
+            }).then((result) => {
+                if (result.value) {
+                    const form = result.value;
+                    const todayStr = new Date().toLocaleDateString('en-CA');
+                    const seq = String(deliveries.length + 1).padStart(3, '0');
+                    const id = `DLV-${todayStr.replace(/-/g, '')}-${seq}`;
+                    
+                    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + " WIB";
+                    
+                    // Simple Departure & ETA calculation
+                    const depTime = nowStr;
+                    const etaTime = "TBA WIB";
+
+                    const newDlv = {
+                        id: id,
+                        driver: form.driver,
+                        phone: "+62 812-0000-" + Math.floor(1000 + Math.random() * 9000),
+                        vehicle: form.vehicle,
+                        plate: form.plate,
+                        destination: form.destination,
+                        departure: depTime,
+                        eta: etaTime,
+                        items: form.items,
+                        weight: form.weight,
+                        status: "PENDING",
+                        reason: "",
+                        timeline: [
+                            { time: nowStr, note: "Pencatatan pengiriman baru dibuat oleh Supervisor" }
+                        ]
+                    };
+
+                    deliveries.unshift(newDlv); // add to top
+                    saveDeliveries();
+                    renderDashboard();
+
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: `Pengiriman baru ${id} berhasil didaftarkan dengan status PENDING!`,
+                        icon: 'success',
+                        customClass: {
+                            confirmButton: 'btn btn-primary'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pengiriman - KN IT Logistic</title>
+    <style>
+        /* Visual Stepper Timeline Styling */
+        .timeline-card {
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+            padding: 2.5rem 2rem;
+        }
+        .timeline-stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin: 2rem auto;
+            max-width: 800px;
+        }
+        .timeline-stepper::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 5%;
+            right: 5%;
+            height: 4px;
+            background-color: #e9ecef;
+            z-index: 1;
+        }
+        .timeline-progress {
+            position: absolute;
+            top: 25px;
+            left: 5%;
+            height: 4px;
+            background-color: #696cff;
+            z-index: 2;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+        }
+        .step-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            width: 100px;
+        }
+        .step-circle {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            border: 4px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #a1acb8;
+            transition: all 0.4s ease;
+        }
+        .step-node.completed .step-circle {
+            background-color: #28c76f;
+            border-color: #28c76f;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(40, 199, 111, 0.35);
+        }
+        .step-node.active .step-circle {
+            background-color: #ffffff;
+            border-color: #696cff;
+            color: #696cff;
+            box-shadow: 0 0 0 6px rgba(105, 108, 255, 0.18);
+            animation: pulse-active 1.8s infinite;
+        }
+        .step-node.rejected .step-circle {
+            background-color: #ea5455;
+            border-color: #ea5455;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(234, 84, 85, 0.35);
+        }
+        .step-label {
+            margin-top: 0.9rem;
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: #566a7f;
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+        .step-node.completed .step-label { color: #28c76f; }
+        .step-node.active .step-label { color: #696cff; font-weight: 700; }
+        .step-node.rejected .step-label { color: #ea5455; }
+        .badge-status-selesai { background-color: #e8fadf !important; color: #28c76f !important; border: 1px solid rgba(40, 199, 111, 0.15); }
+        .badge-status-reject { background-color: #fce8e6 !important; color: #ea5455 !important; border: 1px solid rgba(234, 84, 85, 0.15); }
+        .badge-status-pending { background-color: #fff4e5 !important; color: #ff9f43 !important; border: 1px solid rgba(255, 159, 67, 0.15); }
+        .badge-status-proses { background-color: #e0f9fc !important; color: #00cfe8 !important; border: 1px solid rgba(0, 207, 232, 0.15); }
+        .badge-status-dikirim { background-color: #e2f0d9 !important; color: #385723 !important; border: 1px solid rgba(56, 87, 35, 0.15); }
+        .info-header { background-color: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #e9ecef; }
+        .detail-label { font-weight: 700; color: #3b4b5f; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.2rem; }
+        .detail-value { color: #566a7f; font-size: 1rem; font-weight: 500; }
+        .back-btn { transition: transform 0.2s ease, background-color 0.2s ease; }
+        .back-btn:hover { transform: translateX(-4px); }
+        .timeline-log-list { list-style: none; padding-left: 20px; position: relative; margin-bottom: 0; }
+        .timeline-log-list::before { content: ''; position: absolute; top: 8px; bottom: 8px; left: 4px; width: 2px; background-color: #e9ecef; }
+        .timeline-log-item { position: relative; padding-bottom: 1.5rem; }
+        .timeline-log-item:last-child { padding-bottom: 0; }
+        .timeline-log-indicator { position: absolute; left: -20px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background-color: #696cff; border: 2px solid #ffffff; box-shadow: 0 0 0 2px rgba(105, 108, 255, 0.3); }
+        .timeline-log-item.rejected .timeline-log-indicator { background-color: #ea5455; box-shadow: 0 0 0 2px rgba(234, 84, 85, 0.3); }
+        .timeline-log-item.completed .timeline-log-indicator { background-color: #28c76f; box-shadow: 0 0 0 2px rgba(40, 199, 111, 0.3); }
+        .timeline-log-time { font-weight: 700; color: #566a7f; font-size: 0.8rem; margin-bottom: 0.1rem; }
+        .timeline-log-text { font-size: 0.88rem; color: #566a7f; }
+        @keyframes pulse-active { 0% { box-shadow: 0 0 0 0 rgba(105, 108, 255, 0.45); } 70% { box-shadow: 0 0 0 10px rgba(105, 108, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(105, 108, 255, 0); } }
+    </style>
+</head>
+<body>
+    <div id="app-content">
+        <!-- Header Actions -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="Delivery.html" class="btn btn-outline-primary shadow-sm back-btn">
+                <i class="fas fa-arrow-left me-2"></i> Kembali ke Daftar
+            </a>
+            <span class="text-muted small" id="detailLoadedId">Loading...</span>
+        </div>
+
+        <h4 class="fw-bold py-2 mb-4">
+            <span class="text-muted fw-light">Logistic /</span> Detail Pengiriman
+        </h4>
+
+        <!-- Visual Timeline Card -->
+        <div class="card timeline-card mb-4 border-0">
+            <h5 class="fw-bold mb-1 text-dark"><i class="fas fa-route text-primary me-2"></i>Visual Status Timeline</h5>
+            <p class="text-muted small mb-4">Lacak tahapan perjalanan pengiriman dari penyiapan hingga selesai.</p>
+            <div class="timeline-stepper">
+                <div class="timeline-progress" id="timelineProgress"></div>
+                <div class="step-node" id="step-dibuat"><div class="step-circle"><i class="fas fa-file-invoice"></i></div><div class="step-label">Dibuat</div></div>
+                <div class="step-node" id="step-diproses"><div class="step-circle"><i class="fas fa-cogs"></i></div><div class="step-label">Diproses</div></div>
+                <div class="step-node" id="step-dikirim"><div class="step-circle"><i class="fas fa-truck-moving"></i></div><div class="step-label">Dikirim</div></div>
+                <div class="step-node" id="step-selesai"><div class="step-circle"><i class="fas fa-check-double"></i></div><div class="step-label">Selesai</div></div>
+            </div>
+        </div>
+
+        <!-- DO Details Cards -->
+        <div class="row">
+            <!-- Left Panel: Complete DO Info -->
+            <div class="col-xl-8 col-lg-7 mb-4">
+                <div class="card shadow-sm border-0 rounded-3 mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-info-circle text-primary me-2"></i>Informasi Pengiriman (DO)
+                        </h5><span id="detailStatusBadge">Loading...</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6 col-sm-6">
+                                <div class="info-header mb-0"><div class="detail-label">Nomor DO</div><div class="detail-value fw-bold text-primary" id="detailDoNumber">-</div></div>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <div class="info-header mb-0"><div class="detail-label">Tanggal Pengiriman</div><div class="detail-value" id="detailDate">-</div></div>
+                            </div>
+                            <div class="col-md-6"><div class="info-header mb-0"><div class="detail-label">Nama Customer</div><div class="detail-value" id="detailCustomerName">-</div></div></div>
+                            <div class="col-md-6"><div class="info-header mb-0"><div class="detail-label">Alamat Tujuan</div><div class="detail-value" id="detailDestination">-</div></div></div>
+                        </div>
+                        <h6 class="fw-bold mb-3 text-dark border-bottom pb-2"><i class="fas fa-user-tie me-2 text-primary"></i>Informasi Driver & Armada</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4 col-sm-6"><div class="detail-label">Nama Driver</div><div class="detail-value text-dark fw-semibold" id="detailDriver">-</div></div>
+                            <div class="col-md-4 col-sm-6"><div class="detail-label">No Telepon</div><div class="detail-value" id="detailPhone">-</div></div>
+                            <div class="col-md-4 col-sm-6"><div class="detail-label">Armada / Plat Kendaraan</div><div class="detail-value text-dark" id="detailPlateAndVehicle">-</div></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Items Table Card -->
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-white py-3 border-bottom"><h5 class="mb-0 fw-bold text-dark"><i class="fas fa-box text-primary me-2"></i>Daftar Kargo & Item Barang</h5></div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-light"><tr><th style="width: 50px;" class="text-center">No</th><th>Nama Item Barang</th><th class="text-end">Jumlah</th><th>Satuan</th><th class="text-end">Berat Bersih</th><th class="text-end">Harga Satuan Est.</th></tr></thead>
+                                <tbody id="detailItemsTableBody"><tr><td colspan="6" class="text-center py-4">Loading items...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Panel: Timeline History -->
+            <div class="col-xl-4 col-lg-5 mb-4">
+                <div class="card shadow-sm border-0 rounded-3 h-100">
+                    <div class="card-header bg-white py-3 border-bottom"><h5 class="mb-0 fw-bold text-dark"><i class="fas fa-history text-primary me-2"></i>Timeline Log Perjalanan</h5></div>
+                    <div class="card-body">
+                        <div id="detailRejectionAlert" class="alert alert-danger d-none mb-4 py-3 px-3">
+                            <h6 class="alert-heading fw-bold mb-1 text-danger"><i class="fas fa-exclamation-circle me-1"></i>PENGIRIMAN DITOLAK</h6>
+                            <p class="mb-0 small" id="detailRejectionReason">-</p>
+                        </div>
+                        <ul class="timeline-log-list" id="detailTimelineLogs"><li class="text-muted small">Loading log history...</li></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../js/layout.js"></script>
+    <script>
+        const LOGISTIC_STORAGE_KEY = 'logistic_delivery_simulation_data';
+        document.addEventListener('layoutReady', () => {
+            loadDeliveryDetail();
+        });
+        function loadDeliveryDetail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if (!id) { showErrorAndRedirect('ID Pengiriman tidak disediakan!'); return; }
+            const stored = localStorage.getItem(LOGISTIC_STORAGE_KEY);
+            if (!stored) { showErrorAndRedirect('Database pengiriman tidak ditemukan!'); return; }
+            let deliveries = [];
+            try { deliveries = JSON.parse(stored); } catch(e) { showErrorAndRedirect('Gagal memproses data LocalStorage!'); return; }
+            const delivery = deliveries.find(d => d.id === id);
+            if (!delivery) { showErrorAndRedirect(`Pengiriman dengan ID ${id} tidak ditemukan!`); return; }
+            document.getElementById('detailLoadedId').innerText = `ID: ${delivery.id}`;
+            document.getElementById('detailDoNumber').innerText = delivery.doNumber || `DO-${delivery.id.split('-').slice(1).join('-')}`;
+            const dateObj = delivery.date ? new Date(delivery.date) : new Date();
+            document.getElementById('detailDate').innerText = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('detailCustomerName').innerText = delivery.customerName || '-';
+            document.getElementById('detailDestination').innerText = delivery.destination || '-';
+            document.getElementById('detailDriver').innerText = delivery.driver || '-';
+            document.getElementById('detailPhone').innerText = delivery.phone || '-';
+            document.getElementById('detailPlateAndVehicle').innerText = `${delivery.plate || '-'} (${delivery.vehicle || '-'})`;
+            // Status badge
+            const badgeContainer = document.getElementById('detailStatusBadge');
+            let badgeClass = '';
+            let statusText = '';
+            switch (delivery.status) {
+                case 'SELESAI':
+                    badgeClass = 'badge-status-selesai';
+                    statusText = '<i class="fas fa-check-circle me-1"></i>Selesai';
+                    break;
+                case 'REJECTED':
+                    badgeClass = 'badge-status-reject';
+                    statusText = '<i class="fas fa-times-circle me-1"></i>Rejected';
+                    break;
+                case 'PENDING':
+                    badgeClass = 'badge-status-pending';
+                    statusText = '<i class="fas fa-hourglass-start me-1"></i>Pending';
+                    break;
+                case 'PROSES':
+                    badgeClass = 'badge-status-proses';
+                    statusText = '<i class="fas fa-cogs me-1"></i>Diproses';
+                    break;
+                case 'DIKIRIM':
+                    badgeClass = 'badge-status-dikirim';
+                    statusText = '<i class="fas fa-truck-moving me-1"></i>Dikirim';
+                    break;
+                default:
+                    badgeClass = 'badge-status-pending';
+                    statusText = delivery.status || 'Pending';
+            }
+            badgeContainer.className = `badge ${badgeClass} fw-bold px-3 py-2 rounded-3`;
+            badgeContainer.innerHTML = statusText;
+            // Timeline visual
+            renderVisualTimeline(delivery.status);
+            // Rejection reason
+            const rejAlert = document.getElementById('detailRejectionAlert');
+            if (delivery.status === 'REJECTED') {
+                rejAlert.classList.remove('d-none');
+                document.getElementById('detailRejectionReason').innerText = delivery.reason || 'Ditolak tanpa alasan tercatat.';
+            } else {
+                rejAlert.classList.add('d-none');
+            }
+            // Items table
+            const itemBody = document.getElementById('detailItemsTableBody');
+            itemBody.innerHTML = '';
+            const list = (delivery.itemsList && delivery.itemsList.length) ? delivery.itemsList : [{ name: delivery.items, qty: 1, unit: 'Unit', weight: delivery.weight, price: delivery.price }];
+            list.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td class="text-center fw-bold">${idx + 1}</td><td class="fw-semibold text-dark">${item.name}</td><td class="text-end fw-bold text-primary">${item.qty.toLocaleString()}</td><td>${item.unit}</td><td class="text-end">${item.weight}</td><td class="text-end">${item.price}</td>`;
+                itemBody.appendChild(tr);
+            });
+            // History log
+            const logBody = document.getElementById('detailTimelineLogs');
+            logBody.innerHTML = '';
+            if (delivery.timeline && delivery.timeline.length) {
+                const reversed = [...delivery.timeline].reverse();
+                reversed.forEach(log => {
+                    const li = document.createElement('li');
+                    const logItemClass = (log.note && (log.note.toLowerCase().includes('ditolak') || log.note.toLowerCase().includes('reject'))) ? 'rejected' : 'completed';
+                    li.className = `timeline-log-item ${logItemClass}`;
+                    li.innerHTML = `<div class="timeline-log-indicator"></div><div class="timeline-log-time">${log.time}</div><div class="timeline-log-text">${log.note}</div>`;
+                    logBody.appendChild(li);
+                });
+            } else {
+                logBody.innerHTML = '<li class="text-muted small">Tidak ada log riwayat perjalanan.</li>';
+            }
+        }
+        function renderVisualTimeline(status) {
+            const steps = {
+                dibuat: document.getElementById('step-dibuat'),
+                diproses: document.getElementById('step-diproses'),
+                dikirim: document.getElementById('step-dikirim'),
+                selesai: document.getElementById('step-selesai')
+            };
+            const progress = document.getElementById('timelineProgress');
+            Object.values(steps).forEach(step => step.classList.remove('completed', 'active', 'rejected'));
+            switch (status) {
+                case 'PENDING':
+                    steps.dibuat.classList.add('completed');
+                    steps.diproses.classList.add('active');
+                    progress.style.width = '0%';
+                    break;
+                case 'PROSES':
+                    steps.dibuat.classList.add('completed');
+                    steps.diproses.classList.add('completed');
+                    steps.dikirim.classList.add('active');
+                    progress.style.width = '33.33%';
+                    break;
+                case 'DIKIRIM':
+                    steps.dibuat.classList.add('completed');
+                    steps.diproses.classList.add('completed');
+                    steps.dikirim.classList.add('completed');
+                    steps.selesai.classList.add('active');
+                    progress.style.width = '66.66%';
+                    break;
+                case 'SELESAI':
+                    steps.dibuat.classList.add('completed');
+                    steps.diproses.classList.add('completed');
+                    steps.dikirim.classList.add('completed');
+                    steps.selesai.classList.add('completed');
+                    progress.style.width = '100%';
+                    break;
+                case 'REJECTED':
+                    steps.dibuat.classList.add('completed');
+                    steps.diproses.classList.add('rejected');
+                    progress.style.width = '33.33%';
+                    break;
+                default:
+                    // No visual update for unknown status
+            }
+        }
+        function showErrorAndRedirect(message) {
+            if (window.Swal) {
+                Swal.fire({ title: 'Kesalahan', text: message, icon: 'error', confirmButtonText: 'Kembali', customClass: { confirmButton: 'btn btn-primary' }, buttonsStyling: false }).then(() => { window.location.href = 'Delivery.html'; });
+            } else {
+                alert(message);
+                window.location.href = 'Delivery.html';
+            }
+        }
+    </script>
+</body>
+</html>

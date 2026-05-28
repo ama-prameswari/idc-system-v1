@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PM Category Document - IDC System</title>
+    <style>
+        .table-modern thead th {
+            background-color: #ffffff;
+            border-bottom: 2px solid #e9ecef;
+            color: #6c757d;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 1rem 0.5rem;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        /* Fix for Select2 Border Visibility */
+        .select2-container .select2-selection--single {
+            border: 1px solid #888 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app-content">
+        <h4 class="fw-bold py-3 mb-4">
+            <span class="text-muted fw-light">Packforces / Master /</span> PM Category Document
+        </h4>
+
+        <!-- Filter Section -->
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-filter me-2"></i>Filter</h5>
+            </div>
+            <div class="card-body py-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label fs-6 fw-bold">PM Category</label>
+                        <p class="text-muted small mb-2"><i class="fas fa-info-circle me-1"></i> Source : Db Pacforce
+                            table mPMCategory</p>
+                        <select id="ddlPMCategory" class="select2 form-select" data-placeholder="Select PM Category">
+                            <option></option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table Section -->
+        <div class="card shadow-sm border-0 rounded-3" id="documentSection" style="display:none;">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-list me-2"></i>Document List</h5>
+                <button type="button" class="btn btn-primary shadow-sm" onclick="openAddModal()">
+                    <i class="fas fa-plus me-1"></i> Add Document
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern table-striped table-hover table-bordered mb-0" id="tbDocument">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">No</th>
+                                <th style="width: 55%;">Document Name</th>
+                                <th style="width: 15%;">Status</th>
+                                <th style="width: 25%;" class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="mdlDocument" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-transparent">
+                        <h5 class="modal-title" id="mdlTitle">Add Document</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-body">
+                            <!-- Table for Add Mode -->
+                            <div id="addTable">
+                                <p class="text-muted small mb-2"><i class="fas fa-info-circle me-1"></i> Source: table
+                                    MGlobalConfigUpload (Module Code ='PM_PRINT_OUT')</p>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th style="width: 50px;" class="text-center">
+                                                    <input type="checkbox" class="form-check-input" id="chkAll"
+                                                        onclick="toggleAll(this)">
+                                                </th>
+                                                <th>Document Name</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tblMasterDocuments">
+                                            <!-- Populated by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" onclick="saveDocument()">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Scripts -->
+        <script src="../../../../js/layout.js"></script>
+        <script>
+            // Mock Data
+            const pmCategories = [
+                { id: 'Folding Box', text: 'Folding Box' },
+                { id: 'Flexible Packaging', text: 'Flexible Packaging' },
+                { id: 'Corrugated Box', text: 'Corrugated Box' },
+                { id: 'Label & Sticker', text: 'Label & Sticker' },
+                { id: 'Rigid Plastic', text: 'Rigid Plastic' }
+            ];
+
+            // Master Documents List
+            const masterDocuments = [
+                { id: 101, name: 'FOOD GRADE/FOOD CONTACT CERTIFICATE' },
+                { id: 102, name: 'HALAL CERTIFICATE/FREE ANIMAL DECLARATION' },
+                { id: 103, name: 'MIGRATION TEST REPORT' },
+                { id: 104, name: 'FORM MOCK UP APPROVAL' },
+                { id: 105, name: 'MATERIAL SAFETY DATA SHEET' },
+                { id: 106, name: 'QUOTATION' },
+                { id: 107, name: 'PME_DOCUMENT_TYPE' },
+                { id: 108, name: 'SPECIFICATION' },
+                { id: 109, name: 'REPORT STABILITY TEST' }
+            ];
+
+            // Default Data
+            const defaultDocuments = [
+                { id: 1, categoryConfig: 'Folding Box', name: 'Halal Certificate', description: 'Valid Halal certificate from MUI', type: 'File', active: true },
+                { id: 2, categoryConfig: 'Folding Box', name: 'Specification Sheet', description: 'Technical spec sheet', type: 'File', active: true },
+                { id: 3, categoryConfig: 'Flexible Packaging', name: 'Food Grade Certificate', description: 'Certificate of analysis for food grade compliance', type: 'File', active: true },
+            ];
+
+            let selectedCategory = null;
+            let modalInstance = null;
+
+            document.addEventListener('layoutReady', () => {
+                // Load from LocalStorage or use default
+                const storedDocs = localStorage.getItem('pmCategoryDocuments');
+                if (storedDocs) {
+                    documents = JSON.parse(storedDocs);
+                } else {
+                    documents = [...defaultDocuments];
+                    localStorage.setItem('pmCategoryDocuments', JSON.stringify(documents));
+                }
+
+                // Init Select2
+                if ($.fn.select2) {
+                    $('#ddlPMCategory').select2({
+                        data: pmCategories,
+                        placeholder: 'Select PM Category',
+                        allowClear: true
+                    });
+
+                    $('#ddlPMCategory').on('select2:select', function (e) {
+                        selectedCategory = e.params.data.id;
+                        loadDocuments(selectedCategory);
+                        $('#documentSection').slideDown();
+                    });
+
+                    $('#ddlPMCategory').on('select2:unselect', function (e) {
+                        selectedCategory = null;
+                        $('#documentSection').slideUp();
+                    });
+                }
+
+                modalInstance = new bootstrap.Modal(document.getElementById('mdlDocument'));
+            });
+
+            document.addEventListener('DOMContentLoaded', () => {
+                new Layout().init();
+            });
+
+            function loadDocuments(category) {
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+
+                const filteredDocs = documents.filter(d => d.categoryConfig === category);
+
+                if (filteredDocs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No documents configured for this category yet.</td></tr>';
+                    return;
+                }
+
+                filteredDocs.forEach((doc, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                    <td class="text-center">${index + 1}</td>
+                    <td class="fw-bold">${doc.name}</td>
+                    <td>
+                        <span class="badge ${doc.active ? 'bg-label-success' : 'bg-label-secondary'}">
+                            ${doc.active ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-icon btn-text-danger rounded-pill" onclick="deleteDocument(${doc.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function openAddModal() {
+                if (!selectedCategory) {
+                    Swal.fire('Warning', 'Please select a PM Category first', 'warning');
+                    return;
+                }
+
+                document.getElementById('mdlTitle').innerText = 'Add Document';
+
+                const tbody = document.getElementById('tblMasterDocuments');
+                tbody.innerHTML = '';
+                document.getElementById('chkAll').checked = false;
+
+                // Get existing documents for this category to exclude or mark
+                const existingNames = documents
+                    .filter(d => d.categoryConfig === selectedCategory)
+                    .map(d => d.name);
+
+                masterDocuments.forEach(md => {
+                    // If already exists, skip
+                    if (existingNames.includes(md.name)) return;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                    <td class="text-center">
+                        <input type="checkbox" class="form-check-input chk-doc" value="${md.name}">
+                    </td>
+                    <td>${md.name}</td>
+                `;
+                    tbody.appendChild(tr);
+                });
+
+                if (tbody.children.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">All master documents have been added.</td></tr>';
+                }
+
+                modalInstance.show();
+            }
+
+            function toggleAll(source) {
+                const checkboxes = document.querySelectorAll('.chk-doc');
+                checkboxes.forEach(chk => chk.checked = source.checked);
+            }
+
+
+
+            function saveDocument() {
+                // ADD MODE (Multiple Selection)
+                const checkboxes = document.querySelectorAll('.chk-doc:checked');
+                if (checkboxes.length === 0) {
+                    Swal.fire('Warning', 'Please select at least one document.', 'warning');
+                    return;
+                }
+
+                let addedCount = 0;
+                let maxId = documents.length > 0 ? Math.max(...documents.map(d => d.id)) : 0;
+
+                checkboxes.forEach(chk => {
+                    maxId++;
+                    addedCount++;
+                    documents.push({
+                        id: maxId,
+                        categoryConfig: selectedCategory,
+                        name: chk.value,
+                        description: '',
+                        type: 'File', // Default
+                        active: true
+                    });
+                });
+
+                Swal.fire('Success', `${addedCount} document(s) added successfully`, 'success');
+
+                // Save to LocalStorage
+                localStorage.setItem('pmCategoryDocuments', JSON.stringify(documents));
+
+                modalInstance.hide();
+                loadDocuments(selectedCategory);
+            }
+
+            function deleteDocument(id) {
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You won't be able to revert this!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, delete it!',
+                    customClass: {
+                        confirmButton: 'btn btn-primary me-3',
+                        cancelButton: 'btn btn-label-secondary'
+                    },
+                    buttonsStyling: false
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        documents = documents.filter(d => d.id !== id);
+                        // Save to LocalStorage
+                        localStorage.setItem('pmCategoryDocuments', JSON.stringify(documents));
+
+                        loadDocuments(selectedCategory);
+                        Swal.fire('Deleted!', 'Document has been deleted.', 'success');
+                    }
+                });
+            }
+        </script>
+</body>
+
+</html>

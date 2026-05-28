@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEAL List - IDC System</title>
+    <style>
+        .card-hover {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            border-radius: 12px;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        .table-modern thead th {
+            background-color: #ffffff;
+            border-bottom: 2px solid #e9ecef;
+            color: #6c757d;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 1rem 0.5rem;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        .card-selected {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+            border-bottom: 5px solid #696cff;
+        }
+
+        #pendingTaskPanel .table-modern thead th {
+            background-color: #fff8f0;
+        }
+
+        /* ── SUPERIOR DASHBOARD CARDS (SEAL) ────────────────────────── */
+        #dashboardCards .col-xl-3 { margin-bottom: 20px; }
+        .seal_dashCard {
+            cursor: pointer;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            z-index: 1;
+            position: relative;
+        }
+
+        .seal_dashCard .watermark-icon {
+            position: absolute;
+            right: -10px;
+            bottom: -20px;
+            font-size: 7rem;
+            opacity: 0.04;
+            z-index: -1;
+            transition: all 0.5s ease;
+            transform: rotate(-10deg);
+        }
+
+        .seal_dashCard:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .seal_dashCard:hover .watermark-icon {
+            transform: rotate(0deg) scale(1.1);
+            opacity: 0.08;
+        }
+
+        /* --- ACTIVE STATES (GRADIENT BG) --- */
+        .seal_dashCard.seal-active {
+            transform: translateY(-3px);
+        }
+        
+        .seal_dashCard.seal-active .watermark-icon {
+            opacity: 0.2 !important;
+            color: #ffffff !important;
+        }
+        
+        .seal_dashCard.seal-active .text-muted { color: rgba(255,255,255,0.9) !important; }
+        .seal_dashCard.seal-active h3, 
+        .seal_dashCard.seal-active p { color: #ffffff !important; }
+
+        /* TOTAL (DARK/SECONDARY) */
+        .seal_dashCard[data-filter-group="TOTAL"].seal-active {
+            background: linear-gradient(135deg, #4b4b4b 0%, #2f2f2f 100%);
+            box-shadow: 0 8px 20px rgba(75, 75, 75, 0.35);
+            border-color: transparent;
+        }
+        /* DRAFT (WARNING) */
+        .seal_dashCard[data-filter-group="DRAFT"].seal-active {
+            background: linear-gradient(135deg, #ff9f43 0%, #e68d37 100%);
+            box-shadow: 0 8px 20px rgba(255, 159, 67, 0.35);
+            border-color: transparent;
+        }
+        /* SUBMITTED (INFO) */
+        .seal_dashCard[data-filter-group="SUBMITTED"].seal-active {
+            background: linear-gradient(135deg, #00cfe8 0%, #00b1c7 100%);
+            box-shadow: 0 8px 20px rgba(0, 207, 232, 0.35);
+            border-color: transparent;
+        }
+        /* COMPLETED (SUCCESS) */
+        .seal_dashCard[data-filter-group="COMPLETED"].seal-active {
+            background: linear-gradient(135deg, #28c76f 0%, #22ab5e 100%);
+            box-shadow: 0 8px 20px rgba(40, 199, 111, 0.35);
+            border-color: transparent;
+        }
+
+        /* Active circular icon styling inside card */
+        .seal_dashCard.seal-active .avatar-initial {
+            background: rgba(255,255,255,0.25) !important;
+            color: #ffffff !important;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4);
+        }
+
+        /* The Badge */
+        .seal_dashCard .seal-active-badge {
+            opacity: 0;
+            visibility: hidden;
+            position: absolute;
+            top: 15px; right: 15px;
+            font-size: 0.70rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .seal_dashCard.seal-active .seal-active-badge {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        /* Dynamically color badge text based on active card */
+        .seal_dashCard.seal-active[data-filter-group="TOTAL"] .seal-active-badge { color: #4b4b4b !important; }
+        .seal_dashCard.seal-active[data-filter-group="DRAFT"] .seal-active-badge { color: #ff9f43 !important; }
+        .seal_dashCard.seal-active[data-filter-group="SUBMITTED"] .seal-active-badge { color: #00cfe8 !important; }
+        .seal_dashCard.seal-active[data-filter-group="COMPLETED"] .seal-active-badge { color: #28c76f !important; }
+    </style>
+</head>
+
+<body>
+    <div id="app-content">
+        <h4 class="fw-bold py-3 mb-4">
+            <span class="text-muted fw-light">Packforces /</span> SEAL (v1.1)
+        </h4>
+
+        <!-- Dashboard Summary Cards -->
+        <div class="row g-3 mb-4" id="dashboardCards">
+            <!-- Total -->
+            <div class="col-xl-3 col-md-6 col-sm-6">
+                <div class="card h-100 seal_dashCard border-0 shadow-none seal-active" data-filter-group="TOTAL" title="Show All" onclick="filterByCard(this, 'TOTAL')">
+                    <i class="fas fa-list watermark-icon text-secondary"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white seal-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-secondary text-secondary"><i class="fas fa-list fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-total"><span class="spinner-border spinner-border-sm text-secondary"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">TOTAL SEAL</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Draft -->
+            <div class="col-xl-3 col-md-6 col-sm-6">
+                <div class="card h-100 seal_dashCard border-0 shadow-none" data-filter-group="DRAFT" title="Filter Draft" onclick="filterByCard(this, 'DRAFT')">
+                    <i class="fas fa-file-alt watermark-icon text-warning"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white seal-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-warning text-warning"><i class="fas fa-file-alt fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-draft"><span class="spinner-border spinner-border-sm text-warning"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">DRAFT</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submitted -->
+            <div class="col-xl-3 col-md-6 col-sm-6">
+                <div class="card h-100 seal_dashCard border-0 shadow-none" data-filter-group="SUBMITTED" title="Filter Submitted" onclick="filterByCard(this, 'SUBMITTED')">
+                    <i class="fas fa-paper-plane watermark-icon text-info"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white seal-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-info text-info"><i class="fas fa-paper-plane fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-submitted"><span class="spinner-border spinner-border-sm text-info"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">SUBMITTED</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed -->
+            <div class="col-xl-3 col-md-6 col-sm-6">
+                <div class="card h-100 seal_dashCard border-0 shadow-none" data-filter-group="COMPLETED" title="Filter Completed" onclick="filterByCard(this, 'COMPLETED')">
+                    <i class="fas fa-check-circle watermark-icon text-success"></i>
+                    <div class="card-body">
+                        <span class="badge bg-white seal-active-badge font-weight-bold"><i class="fas fa-check me-1"></i>Filtered</span>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar avatar-md me-3">
+                                <span class="avatar-initial rounded bg-label-success text-success"><i class="fas fa-check-circle fs-4"></i></span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <h3 class="fw-bolder mb-1 fs-2" id="cnt-completed"><span class="spinner-border spinner-border-sm text-success"></span></h3>
+                            <p class="text-muted mb-0 fw-medium" style="font-size: 0.8rem;">COMPLETED</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="btn-group" role="group" id="viewModeToggle">
+                <input type="radio" class="btn-check" name="viewMode" id="viewModeGeneral" value="general"
+                    autocomplete="off" checked>
+                <label class="btn btn-outline-primary" for="viewModeGeneral">
+                    <i class="fas fa-list me-1"></i> General List
+                </label>
+
+                <input type="radio" class="btn-check" name="viewMode" id="viewModePending" value="pending"
+                    autocomplete="off">
+                <label class="btn btn-outline-primary" for="viewModePending">
+                    <i class="fas fa-clock me-1"></i> My Pending Task
+                    <span class="badge bg-danger ms-1" id="pendingCount">0</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex gap-2">
+                <button class="btn btn-success shadow-sm"><i class="fas fa-file-export me-1"></i> Export Excel</button>
+                <button class="btn btn-outline-secondary shadow-sm" onclick="refreshData()"><i
+                        class="fas fa-sync-alt me-1"></i> Refresh Data</button>
+            </div>
+            <div id="btnCreateWrapper">
+                <a href="ProjectIdentityDetail.html?id=new" class="btn btn-primary shadow-sm"><i
+                        class="fas fa-plus me-1"></i>
+                    Create New SEAL</a>
+            </div>
+        </div>
+
+
+        <!-- General List Panel -->
+        <div id="generalListPanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-list me-2"></i>SEAL List</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="padding-bottom: 100px;">
+                        <table class="table table-modern table-striped table-hover table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Doc No</th>
+                                    <th>Date</th>
+                                    <th>Product Group</th>
+                                    <th>Available Supplier</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Pending Task Panel -->
+        <div id="pendingTaskPanel" style="display: none;">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-clock me-2 text-warning"></i>My Pending Task
+                    </h5>
+                    <span class="text-muted small">Document yang menunggu review / approval Anda</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="padding-bottom: 100px;">
+                        <table class="table table-modern table-striped table-hover table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Doc No</th>
+                                    <th>Date</th>
+                                    <th>Product Group</th>
+                                    <th>Available Supplier</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../../../js/layout.js"></script>
+    <script src="../../../js/data-repository.js"></script>
+    <script>
+        // Current view mode: 'general' or 'pending'
+        let currentViewMode = 'general';
+        let allProjects = [];
+
+        document.addEventListener('layoutReady', async () => {
+            // Load Data
+            allProjects = await ProjectRepository.init();
+            renderTable(allProjects);
+            renderPendingTable(allProjects);
+
+            // Update Dashboard Counts
+            updateDashboard(allProjects);
+            updatePendingCount(allProjects);
+
+            // View Mode Toggle Handler — dipasang setelah layout siap
+            document.querySelectorAll('input[name="viewMode"]').forEach(radio => {
+                radio.addEventListener('change', function () {
+                    currentViewMode = this.value;
+                    if (currentViewMode === 'pending') {
+                        document.getElementById('generalListPanel').style.display = 'none';
+                        document.getElementById('pendingTaskPanel').style.display = '';
+                        document.getElementById('btnCreateWrapper').style.display = 'none';
+                    } else {
+                        document.getElementById('generalListPanel').style.display = '';
+                        document.getElementById('pendingTaskPanel').style.display = 'none';
+                        document.getElementById('btnCreateWrapper').style.display = '';
+                    }
+                });
+            });
+        });
+
+        function updatePendingCount(data) {
+            const pendingItems = data.filter(i => i.status === 'Waiting Approval');
+            document.getElementById('pendingCount').innerText = pendingItems.length;
+        }
+
+        function renderPendingTable(data) {
+            const pendingItems = data.filter(i => i.status === 'Waiting Approval');
+            const tbody = document.getElementById('pendingTableBody');
+            tbody.innerHTML = '';
+
+            if (pendingItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><i class="fas fa-check-circle text-success me-2"></i>Tidak ada pending task saat ini</td></tr>';
+                return;
+            }
+
+            pendingItems.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="fw-bold">${item.id}</span></td>
+                    <td>${item.docDate}</td>
+                    <td>${item.productGroup || '-'}</td>
+                    <td>${item.supplier || '-'}</td>
+                    <td><span class="badge bg-warning">Waiting Approval</span></td>
+                    <td class="text-center">
+                        <a href="ProjectIdentityDocumentApproval.html?id=${item.id}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-check-double me-1"></i>Review
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function refreshData() {
+            await ProjectRepository.reset();
+            allProjects = ProjectRepository.getAll();
+            renderTable(allProjects);
+            renderPendingTable(allProjects);
+            updateDashboard(allProjects);
+            updatePendingCount(allProjects);
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">No data found</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                let badgeClass = 'bg-secondary';
+                if (item.status === 'Approved' || item.status === 'Completed') badgeClass = 'bg-success';
+                else if (item.status === 'Waiting Approval') badgeClass = 'bg-warning';
+                else if (item.status === 'Rejected') badgeClass = 'bg-danger';
+                else if (item.status === 'Submit') badgeClass = 'bg-info';
+
+                // Determine Edit/View link based on status
+                // If Waiting Approval -> Go to Approval Page
+                // If Draft -> Go to Detail Page
+                let actionLink = `ProjectIdentityDetail.html?id=${item.id}`;
+                let actionLabel = 'Edit';
+                let actionIcon = 'fa-edit';
+
+                if (item.status === 'Waiting Approval') {
+                    actionLink = `ProjectIdentityDocumentApproval.html?id=${item.id}`;
+                    actionLabel = 'Review';
+                    actionIcon = 'fa-check-double';
+                } else if (item.status === 'Approved' || item.status === 'Rejected' || item.status === 'Completed') {
+                    actionLink = `ProjectIdentityDocumentApproval.html?id=${item.id}`; // View in approval mode
+                    actionLabel = 'View';
+                    actionIcon = 'fa-eye';
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="fw-bold">${item.id}</span></td>
+                    <td>${item.docDate}</td>
+                    <td>${item.productGroup || '-'}</td>
+                    <td>${item.supplier || '-'}</td>
+                    <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                    <td class="text-center">
+                         <div class="dropdown">
+                            <button class="btn btn-sm btn-icon" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="${actionLink}"><i class="fas ${actionIcon} me-2"></i>${actionLabel}</a></li>
+                            </ul>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateDashboard(data) {
+            const total = data.length;
+            const draft = data.filter(i => i.status === 'Draft').length;
+            const submitted = data.filter(i => i.status === 'Waiting Approval' || i.status === 'Submit').length;
+            const completed = data.filter(i => i.status === 'Approved' || i.status === 'Completed' || i.status === 'Closed').length;
+
+            document.getElementById('cnt-total').innerText = total;
+            document.getElementById('cnt-draft').innerText = draft;
+            document.getElementById('cnt-submitted').innerText = submitted;
+            document.getElementById('cnt-completed').innerText = completed;
+        }
+
+        function filterByCard(element, filterGroup) {
+            document.querySelectorAll('.seal_dashCard').forEach(card => card.classList.remove('seal-active'));
+            element.classList.add('seal-active');
+            
+            if (filterGroup === 'TOTAL') {
+                renderTable(allProjects);
+            } else if (filterGroup === 'DRAFT') {
+                renderTable(allProjects.filter(i => i.status === 'Draft'));
+            } else if (filterGroup === 'SUBMITTED') {
+                renderTable(allProjects.filter(i => i.status === 'Waiting Approval' || i.status === 'Submit'));
+            } else if (filterGroup === 'COMPLETED') {
+                renderTable(allProjects.filter(i => i.status === 'Approved' || i.status === 'Completed' || i.status === 'Closed'));
+            }
+        }
+
+        function deleteProject(id) {
+            if (confirm('Are you sure you want to delete this project?')) {
+                ProjectRepository.deleteProject(id);
+                renderTable(ProjectRepository.getAll());
+                updateDashboard(ProjectRepository.getAll());
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new Layout().init();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" dir="ltr" data-theme="theme-default"
+    data-assets-path="../../../assets/" data-template="vertical-menu-template">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disposition - RM Evaluation - IDC System</title>
+</head>
+
+<body>
+    <div id="app-content">
+        <!-- Form Wizard -->
+        <div class="card card-wizard">
+            <div class="card-header border-bottom">
+                <h3 class="card-title mb-0">RM Evaluation - Disposition</h3>
+                <small class="text-muted">Review and confirm Sample Purpose type before evaluation</small>
+            </div>
+
+            <!-- Stepper Header -->
+            <div class="bs-stepper-header">
+                <div class="step completed" data-target="#step1">
+                    <button type="button" class="step-trigger">
+                        <span class="bs-stepper-circle"><i class="fas fa-check"></i></span>
+                        <span class="bs-stepper-label">
+                            <span class="bs-stepper-title">Sample Purpose</span>
+                            <span class="bs-stepper-subtitle">Selected</span>
+                        </span>
+                    </button>
+                </div>
+                <div class="line"></div>
+                <div class="step active" data-target="#step2">
+                    <button type="button" class="step-trigger">
+                        <span class="bs-stepper-circle"><i class="fas fa-clipboard-list"></i></span>
+                        <span class="bs-stepper-label">
+                            <span class="bs-stepper-title">Disposition</span>
+                            <span class="bs-stepper-subtitle">Review & Confirm</span>
+                        </span>
+                    </button>
+                </div>
+                <div class="line"></div>
+                <div class="step" data-target="#step3">
+                    <button type="button" class="step-trigger">
+                        <span class="bs-stepper-circle"><i class="fas fa-clipboard-check"></i></span>
+                        <span class="bs-stepper-label">
+                            <span class="bs-stepper-title">Evaluation</span>
+                            <span class="bs-stepper-subtitle">Testing & Results</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stepper Content -->
+            <div class="card-body">
+                <div class="form-content">
+                    <!-- Sample Purpose Information -->
+                    <div class="alert alert-info mb-4">
+                        <h5 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Sample Purpose Information</h5>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Sample Purpose No:</strong> <span
+                                        id="lblSamplePurposeNo">-</span></p>
+                                <p class="mb-2"><strong>Sample No:</strong> <span id="lblSampleNo">-</span></p>
+                                <p class="mb-2"><strong>Material Name:</strong> <span id="lblMaterialName">-</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Supplier:</strong> <span id="lblSupplier">-</span></p>
+                                <p class="mb-2"><strong>Date:</strong> <span id="lblDate">-</span></p>
+                                <p class="mb-2"><strong>Current Type:</strong>
+                                    <span id="lblCurrentType" class="badge bg-primary">-</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Disposition Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0"><i class="fas fa-tasks me-2"></i>Sample Purpose Type Disposition
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Action Selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">What would you like to do?</label>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="dispositionAction" id="radioKeep"
+                                        value="keep" checked>
+                                    <label class="form-check-label" for="radioKeep">
+                                        <strong>Keep Current Type</strong>
+                                        <small class="d-block text-muted">Continue with the current Sample Purpose
+                                            type</small>
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="dispositionAction"
+                                        id="radioChange" value="change">
+                                    <label class="form-check-label" for="radioChange">
+                                        <strong>Change Type</strong>
+                                        <small class="d-block text-muted">Modify the Sample Purpose type based on
+                                            evaluation needs</small>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Change Type Section (Hidden by default) -->
+                            <div id="divChangeSection" style="display: none;">
+                                <hr class="my-4">
+
+                                <!-- New Type Selection -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="ddlNewType" class="form-label">New Type <span
+                                                class="text-danger">*</span></label>
+                                        <select id="ddlNewType" class="form-select">
+                                            <option value="">Select New Type</option>
+                                            <option value="New Ingredients">New Ingredients</option>
+                                            <option value="Existing Material">Existing Material</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Reason for Change -->
+                                <div class="mb-3">
+                                    <label for="txtChangeReason" class="form-label">Reason for Change <span
+                                            class="text-danger">*</span></label>
+                                    <textarea id="txtChangeReason" class="form-control" rows="3"
+                                        placeholder="Please explain why you need to change the Sample Purpose type..."></textarea>
+                                    <small class="text-muted">This information will be recorded in the audit
+                                        trail</small>
+                                </div>
+
+                                <!-- RM Category & Sub Group -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="ddlRMCategory" class="form-label">RM Category <span
+                                                class="text-danger">*</span></label>
+                                        <select id="ddlRMCategory" class="form-select">
+                                            <option value="">Select RM Category</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="ddlRMSubGroup" class="form-label">RM Sub Group <span
+                                                class="text-danger">*</span></label>
+                                        <select id="ddlRMSubGroup" class="form-select">
+                                            <option value="">Select RM Sub Group</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- New Ingredients Form -->
+                                <div id="divNewIngredientsForm" style="display: none;">
+                                    <div class="alert alert-success">
+                                        <h6 class="alert-heading"><i class="fas fa-plus-circle me-2"></i>New Ingredients
+                                            Details</h6>
+                                        <div class="row mt-3">
+                                            <div class="col-md-6">
+                                                <label for="txtItemCodeTrial" class="form-label">Item Code Trial</label>
+                                                <input type="text" id="txtItemCodeTrial" class="form-control" readonly
+                                                    placeholder="Auto-generated">
+                                                <small class="text-muted">Will be auto-generated based on RM Category &
+                                                    Sub Group</small>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="ddlUom" class="form-label">UOM <span
+                                                        class="text-danger">*</span></label>
+                                                <select id="ddlUom" class="form-select">
+                                                    <option value="">Select UOM</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-12">
+                                                <label for="txtItemTrialDescription" class="form-label">Item Description
+                                                    <span class="text-danger">*</span></label>
+                                                <textarea id="txtItemTrialDescription" class="form-control" rows="2"
+                                                    placeholder="Enter detailed description for the new ingredient..."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Existing Material Form -->
+                                <div id="divExistingMaterialForm" style="display: none;">
+                                    <div class="alert alert-warning">
+                                        <h6 class="alert-heading"><i class="fas fa-search me-2"></i>Existing Material
+                                            Selection</h6>
+                                        <div class="row mt-3">
+                                            <div class="col-md-12">
+                                                <label for="txtItemCode" class="form-label">Item Code <span
+                                                        class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    <input type="text" id="txtItemCode" class="form-control" readonly
+                                                        placeholder="Click search to select existing item">
+                                                    <button class="btn btn-outline-primary" type="button"
+                                                        id="btnSearchItem">
+                                                        <i class="fas fa-search"></i> Search
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-8">
+                                                <label class="form-label">Item Description</label>
+                                                <input type="text" id="txtItemDescription" class="form-control"
+                                                    readonly>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">UOM</label>
+                                                <input type="text" id="txtUom" class="form-control" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Summary Section -->
+                            <div id="divSummary" class="mt-4">
+                                <div class="alert alert-light border">
+                                    <h6 class="fw-bold"><i class="fas fa-clipboard-list me-2"></i>Disposition Summary
+                                    </h6>
+                                    <div id="summaryContent">
+                                        <p class="mb-0">You will continue with the current Sample Purpose type.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card-footer border-top d-flex justify-content-between action-buttons p-4">
+                <button class="btn btn-secondary" id="btnBack" onclick="disposition.goBack()">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Sample Purpose
+                </button>
+                <div>
+                    <button class="btn btn-warning me-2" onclick="disposition.saveDraft()">
+                        <i class="fas fa-save me-1"></i> Save Draft
+                    </button>
+                    <button class="btn btn-success" id="btnContinue" onclick="disposition.saveAndContinue()">
+                        Save & Continue to Evaluation <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- /Form Wizard -->
+
+        <!-- Item LOV Modal -->
+        <div class="modal fade" id="modalItemLOV" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Select Existing Item</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <input type="text" id="txtSearchItem" class="form-control"
+                                placeholder="Search by Item Code or Description...">
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="tblItemLOV">
+                                <thead>
+                                    <tr>
+                                        <th>Item Code</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>UOM</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyItemLOV">
+                                    <!-- Data will be loaded via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Fields -->
+    <input type="hidden" id="hdnSystemNo">
+    <input type="hidden" id="hdnSamplePurposeId">
+    <input type="hidden" id="hdnCurrentType">
+    <input type="hidden" id="hdnOldItemCode">
+    <input type="hidden" id="hdnOldItemCodeTrial">
+    <input type="hidden" id="hdnIsChanged" value="false">
+
+    <!-- Layout and App Logic -->
+    <script src="../../../js/layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const layout = new Layout();
+            layout.init().then(() => {
+                // Initialize Disposition after layout and scripts are loaded
+                const script = document.createElement('script');
+                script.src = 'js/disposition.js';
+                document.body.appendChild(script);
+            });
+        });
+    </script>
+</body>
+
+</html>
